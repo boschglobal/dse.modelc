@@ -191,10 +191,13 @@ DLL_PRIVATE void  model_sv_stream_destroy(void* stream);
 
 
 /* model.c - Model Interface. */
+#define MODEL_RUNTIME_VIRTUAL_MODEL_NAME_LABEL   "virtual_model_name"
+#define MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL "virtual_channel_name"
+
 DLL_PRIVATE ChannelSpec* model_build_channel_spec(
     ModelInstanceSpec* model_instance, const char* channel_name);
 DLL_PRIVATE int model_configure_channel(ModelInstanceSpec* model_instance,
-    const char* name, const char* function_name);
+    const char* alias, const char* function_name, const char* vm_name);
 
 
 /* model_runtime.c - Runtime Interface (for operation in foreign systems). */

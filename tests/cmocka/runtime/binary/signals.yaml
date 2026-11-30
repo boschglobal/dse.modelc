@@ -26,7 +26,8 @@ kind: SignalGroup
 metadata:
   name: binary_vector
   labels:
-    virtual_model: __virtual_model__
+    virtual_model_name: __virtual_model__
+    virtual_channel_name: binary_vector
   annotations:
     vector_type: binary
 spec:

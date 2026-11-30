@@ -1,3 +1,4 @@
+---
 name: "CodeQL config"
 paths-ignore:
   - dse/modelc/build/_deps/**

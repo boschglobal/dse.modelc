@@ -408,14 +408,22 @@ int modelc_virtual_model(SimulationSpec* sim, const char* name)
 static int _configure_virtual_model_channel(
     ModelInstanceSpec* mi, SchemaObject* o)
 {
-    const char* name = NULL;
-    if (dse_yaml_get_string(o->doc, "metadata/name", &name)) {
+    const char* alias = NULL;
+    if (dse_yaml_get_string(o->doc, "metadata/name", &alias)) {
         log_error("Virtual Model SignalGroup metadata missing: metadata/name");
+        return 0;
+    }
+    const char* name = NULL;
+    if (dse_yaml_get_string(o->doc,
+            "metadata/labels/" MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL,
+            &name)) {
+        log_error("Virtual Model SignalGroup metadata missing: "
+                  "metadata/labels/" MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL);
         return 0;
     }
 
     /* Configure the channel. */
-    int rc = model_configure_channel(mi, name, MODEL_STEP_FUNC_NAME);
+    int rc = model_configure_channel(mi, alias, MODEL_STEP_FUNC_NAME, name);
     if (rc != 0) {
         if (errno == 0) errno = rc;
         log_error("Channel could not be configured!.");
@@ -429,7 +437,7 @@ static int _configure_virtual_model_channel(
 static int _configure_virtual_model_channels(ModelInstanceSpec* mi)
 {
     SchemaLabel vm_labels[] = {
-        { .name = "virtual_model", .value = mi->name },
+        { .name = MODEL_RUNTIME_VIRTUAL_MODEL_NAME_LABEL, .value = mi->name },
     };
     SchemaObjectSelector vm_sel = {
         .kind = "SignalGroup",
@@ -458,7 +466,7 @@ static int _configure_model_channel(YamlNode* ch_node, ModelInstanceSpec* mi)
     }
 
     /* Configure the channel. */
-    int rc = model_configure_channel(mi, name, MODEL_STEP_FUNC_NAME);
+    int rc = model_configure_channel(mi, name, MODEL_STEP_FUNC_NAME, NULL);
     if (rc != 0) {
         if (errno == 0) errno = rc;
         log_error("Channel could not be configured! Check stack alias.");
@@ -517,8 +525,9 @@ int modelc_model_create(
     if (mi->virtual_model == true) {
         int rc = _configure_virtual_model_channels(mi);
         if (rc) {
+            log_error("Model channel config failed (name=%s, rc=%d, errno=%d)",
+                mi->name, rc, errno);
             if (errno == 0) errno = EINVAL;
-            log_error("Model has no " MODEL_STEP_FUNC_NAME "() function");
             return -errno;
         }
     } else {

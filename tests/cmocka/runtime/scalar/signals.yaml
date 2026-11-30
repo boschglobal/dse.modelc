@@ -13,7 +13,8 @@ kind: SignalGroup
 metadata:
   name: scalar_vector
   labels:
-    virtual_model: __virtual_model__
+    virtual_model_name: __virtual_model__
+    virtual_channel_name: scalar_vector
 spec:
   signals:
     - signal: counter

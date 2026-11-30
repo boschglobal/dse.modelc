@@ -236,18 +236,25 @@ void _load_signals(ModelInstanceSpec* mi, ChannelSpec* channel_spec,
     /* Select and handle the schema objects (default name to provided name). */
     SchemaObjectSelector* selector = NULL;
     if (mi->virtual_model == true) {
-        /* Virtual Models select based on a fixed label only. */
-        SchemaLabel* labels = calloc(1, sizeof(SchemaLabel));
-        *labels = (SchemaLabel){
-            .name = "virtual_model",
-            .value = mi->name,
-        };
+        /* Virtual Models select based on a fixed labels only. */
+        SchemaLabel* labels = calloc(2, sizeof(SchemaLabel));
+        memcpy(labels,
+            (SchemaLabel[]){
+                {
+                    .name = MODEL_RUNTIME_VIRTUAL_MODEL_NAME_LABEL,
+                    .value = mi->name,
+                },
+                {
+                    .name = MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL,
+                    .value = channel_spec->name,
+                },
+            },
+            2 * sizeof(SchemaLabel));
         selector = calloc(1, sizeof(SchemaObjectSelector));
         *selector = (SchemaObjectSelector){
             .kind = "SignalGroup",
-            .name = channel_spec->name,
             .labels = labels,
-            .labels_len = 1,
+            .labels_len = 2,
             .data = mi,
         };
     } else {
@@ -335,11 +342,14 @@ mi (ModelInstanceSpec*)
 : The Model Instance object (provided via the `model_setup()` function of the
   Model API).
 
-name (const char*)
-: Channel name (or alias).
+alias (const char*)
+: Channel alias (or name, always alias when representing a Virtual Model).
 
 function_name (const char*)
 : Model Function name.
+
+vm_name (const char*)
+: Channel name (NULL if not representing a Virtual Model).
 
 Returns
 -------
@@ -350,21 +360,20 @@ Returns
 : An error occurred during the registration of the Channel.
 
 */
-int model_configure_channel(
-    ModelInstanceSpec* mi, const char* name, const char* function_name)
+int model_configure_channel(ModelInstanceSpec* mi, const char* alias,
+    const char* function_name, const char* vm_name)
 {
     assert(mi);
 
     /* Determine the channel configuration. */
     ChannelSpec* channel_spec = NULL;
-    log_notice("Configure Channel: %s", name);
+    log_notice("Configure Channel: %s", alias);
     if (mi->virtual_model == true) {
-        /* Virtual Model will have no channel configuration. */
         channel_spec = calloc(1, sizeof(ChannelSpec));
-        channel_spec->name = name;
-        channel_spec->alias = name;
+        channel_spec->name = vm_name;
+        channel_spec->alias = alias;
     } else {
-        channel_spec = model_build_channel_spec(mi, name);
+        channel_spec = model_build_channel_spec(mi, alias);
     }
     if (channel_spec == NULL) return 1;
     log_notice("  Channel Name: %s", channel_spec->name);

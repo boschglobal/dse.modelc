@@ -27,7 +27,8 @@ kind: SignalGroup
 metadata:
   name: pdu
   labels:
-    virtual_model: runtime
+    virtual_model_name: __modelc_runtime__
+    virtual_channel_name: pdu
   annotations:
     vector_type: binary
 spec:

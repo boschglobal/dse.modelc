@@ -26,7 +26,8 @@ kind: SignalGroup
 metadata:
   name: ncodec_vector
   labels:
-    virtual_model: __virtual_model__
+    virtual_model_name: __virtual_model__
+    virtual_channel_name: ncodec_vector
   annotations:
     vector_type: binary
 spec:

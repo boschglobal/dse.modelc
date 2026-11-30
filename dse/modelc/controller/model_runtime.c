@@ -134,7 +134,9 @@ RuntimeModelDesc* model_runtime_create(RuntimeModelDesc* rm)
 
     /* Argument parsing. */
     __build_args(simulation_yaml, &rm->runtime.argc, &rm->runtime.argv);
-    ModelCArguments args;
+    ModelCArguments args = {
+        .transport = TRANSPORT_LOOPBACK,
+    };
     modelc_set_default_args(&args, NULL,
         rm->runtime.step_size ? rm->runtime.step_size : STEP_SIZE,
         rm->runtime.end_time ? rm->runtime.end_time : END_TIME);
@@ -162,7 +164,9 @@ RuntimeModelDesc* model_runtime_create(RuntimeModelDesc* rm)
     /* Set the transport to Loop-back. */
     rm->model.sim->transport = TRANSPORT_LOOPBACK;
     rm->model.sim->uri = strdup(TRANSPORT_LOOPBACK);
-    rm->model.sim->mode_loopback = true;
+
+    /* Simulation runs in phase (loopback = false). */
+    rm->model.sim->mode_loopback = false;
 
     /* Runtime callbacks - set model environment variables. */
     __log("Call runtime callbacks ...");

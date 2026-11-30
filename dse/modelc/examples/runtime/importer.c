@@ -115,7 +115,7 @@ int main(int argc, char** argv)
             .sim_path = argv[2],
             .simulation_yaml = argv[3],
             .model_name = argc == 5 ? argv[4] : NULL,
-            .virtual_model_name = "runtime",
+            .virtual_model_name = "__modelc_runtime__",
             /* The following may be overriden by items contained in
             the Stack:metadata/annotations/simulation. */
             .step_size = RUNTIME_STEP_SIZE,
