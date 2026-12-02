@@ -223,6 +223,34 @@ ChannelSpec* model_build_channel_spec(
 }
 
 
+DLL_PRIVATE SchemaObjectSelector* vm_channel_selector(
+    ModelInstanceSpec* mi, const char* channel_name)
+{
+    SchemaObjectSelector* selector = calloc(1, sizeof(SchemaObjectSelector));
+    if (selector == NULL) {
+        log_error("Failed to allocate virtual channel selector");
+        return NULL;
+    }
+    selector->labels = calloc(2, sizeof(SchemaLabel));
+    if (selector->labels == NULL) {
+        log_error("Failed to allocate virtual channel selector labels");
+        free(selector);
+        return NULL;
+    }
+    selector->kind = "SignalGroup";
+    selector->labels_len = 2;
+    selector->labels[0] = (SchemaLabel){
+        .name = MODEL_RUNTIME_VIRTUAL_MODEL_NAME_LABEL,
+        .value = mi->name,
+    };
+    selector->labels[1] = (SchemaLabel){
+        .name = MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL,
+        .value = channel_name,
+    };
+    return selector;
+}
+
+
 void _load_signals(ModelInstanceSpec* mi, ChannelSpec* channel_spec,
     __signal_list_t* signal_list, ModelChannelType* vector_type)
 {
@@ -236,27 +264,7 @@ void _load_signals(ModelInstanceSpec* mi, ChannelSpec* channel_spec,
     /* Select and handle the schema objects (default name to provided name). */
     SchemaObjectSelector* selector = NULL;
     if (mi->virtual_model == true) {
-        /* Virtual Models select based on a fixed labels only. */
-        SchemaLabel* labels = calloc(2, sizeof(SchemaLabel));
-        memcpy(labels,
-            (SchemaLabel[]){
-                {
-                    .name = MODEL_RUNTIME_VIRTUAL_MODEL_NAME_LABEL,
-                    .value = mi->name,
-                },
-                {
-                    .name = MODEL_RUNTIME_VIRTUAL_CHANNEL_NAME_LABEL,
-                    .value = channel_spec->name,
-                },
-            },
-            2 * sizeof(SchemaLabel));
-        selector = calloc(1, sizeof(SchemaObjectSelector));
-        *selector = (SchemaObjectSelector){
-            .kind = "SignalGroup",
-            .labels = labels,
-            .labels_len = 2,
-            .data = mi,
-        };
+        selector = vm_channel_selector(mi, channel_spec->name);
     } else {
         selector =
             schema_build_channel_selector(mi, channel_spec, "SignalGroup");

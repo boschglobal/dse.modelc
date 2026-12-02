@@ -27,7 +27,7 @@ metadata:
   name: binary_vector
   labels:
     virtual_model_name: __virtual_model__
-    virtual_channel_name: binary_vector
+    virtual_channel_name: binary
   annotations:
     vector_type: binary
 spec:

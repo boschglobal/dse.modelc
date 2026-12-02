@@ -14,7 +14,7 @@ metadata:
   name: scalar_vector
   labels:
     virtual_model_name: __virtual_model__
-    virtual_channel_name: scalar_vector
+    virtual_channel_name: scalar
 spec:
   signals:
     - signal: counter

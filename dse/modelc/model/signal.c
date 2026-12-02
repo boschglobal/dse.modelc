@@ -23,6 +23,9 @@ extern void ncodec_trace_configure(
     NCODEC* nc, ModelInstanceSpec* mi, bool force);
 extern void ncodec_trace_destroy(NCodecInstance* nc);
 
+extern SchemaObjectSelector* vm_channel_selector(
+    ModelInstanceSpec* mi, const char* channel_name);
+
 
 /* Signal Annotation Functions. */
 
@@ -375,6 +378,15 @@ static int __count_sv(void* item, void* data)
     return _count_sv(mf_item->mf, data);
 }
 
+static int _find_channel_alias(ModelInstanceSpec* mi, SchemaObject* object)
+{
+    UNUSED(mi);
+    SignalVector* sv = object->data;
+    const char*   alias = dse_yaml_get_scalar(object->doc, "metadata/name");
+    if (alias) sv->alias = alias;
+    return 1;
+}
+
 
 /*
 model_sv_create
@@ -424,6 +436,13 @@ SignalVector* model_sv_create(ModelInstanceSpec* mi, SimulationSpec* sim)
     for (SignalVector* sv_p = sv; sv_p->name; sv_p++) {
         if (mi->virtual_model) {
             sv_p->alias = sv_p->name;
+
+            /* Search for the alias, if available. */
+            SchemaObjectSelector* sel = vm_channel_selector(mi, sv_p->name);
+            if (sel == NULL) continue;
+            sel->data = sv_p;
+            schema_object_search(mi, sel, _find_channel_alias);
+            schema_release_selector(sel);
             continue;
         }
         const char* selector[] = { "name" };

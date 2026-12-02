@@ -18,7 +18,7 @@ spec:
       model:
         name: RuntimeNCodecTestModel
       channels:
-        - name: scalar_vector
+        - name: scalar
           alias: scalar_vector
-        - name: ncodec_vector
+        - name: ncodec
           alias: ncodec_vector

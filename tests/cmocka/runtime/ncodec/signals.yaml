@@ -27,7 +27,7 @@ metadata:
   name: ncodec_vector
   labels:
     virtual_model_name: __virtual_model__
-    virtual_channel_name: ncodec_vector
+    virtual_channel_name: ncodec
   annotations:
     vector_type: binary
 spec:

@@ -130,14 +130,16 @@ static ModelSignalIndex _signal(ModelInstanceSpec* mi, const char* name)
 }
 
 
-static void _assert_scalar_signals(ModelInstanceSpec* mi)
+static void _assert_scalar_signals(
+    ModelInstanceSpec* mi, const char* name, const char* alias)
 {
     SignalVector* sv = mi->model_desc->sv;
     assert_non_null(sv);
-    assert_string_equal(sv[0].alias, "scalar_vector");
-    assert_int_equal(sv[0].count, 2);
-    assert_string_equal(sv[0].signal[0], "counter");
-    assert_string_equal(sv[0].signal[1], "check");
+    assert_string_equal(sv->name, name);
+    assert_string_equal(sv->alias, alias);
+    assert_int_equal(sv->count, 2);
+    assert_string_equal(sv->signal[0], "counter");
+    assert_string_equal(sv->signal[1], "check");
 }
 
 
@@ -150,10 +152,13 @@ static SignalVector* _find_signal_vector(ModelDesc* model, const char* alias)
 }
 
 
-static void _assert_binary_signal(ModelDesc* model)
+static void _assert_binary_signal(
+    ModelDesc* model, const char* name, const char* alias)
 {
-    SignalVector* sv = _find_signal_vector(model, "binary_vector");
+    SignalVector* sv = _find_signal_vector(model, alias);
     assert_non_null(sv);
+    assert_string_equal(sv->name, name);
+    assert_string_equal(sv->alias, alias);
     assert_true(sv->is_binary);
     assert_int_equal(sv->count, 1);
     assert_string_equal(sv->signal[0], "message");
@@ -294,7 +299,7 @@ static void test_runtime_scalar_create(void** state)
     assert_string_equal(model->name, TARGET_INST);
     assert_false(model->virtual_model);
     assert_non_null(model->model_desc);
-    _assert_scalar_signals(model);
+    _assert_scalar_signals(model, "scalar", "scalar_vector");
 
     ModelInstanceSpec* virtual_model =
         modelc_get_model_instance(rm->model.sim, VM_INST_NAME);
@@ -304,7 +309,7 @@ static void test_runtime_scalar_create(void** state)
     assert_true(virtual_model->virtual_model);
     assert_non_null(virtual_model->model_desc);
     assert_non_null(virtual_model->model_desc->sv);
-    _assert_scalar_signals(virtual_model);
+    _assert_scalar_signals(virtual_model, "scalar", "scalar_vector");
 }
 
 
@@ -327,8 +332,8 @@ static void test_runtime_binary_create(void** state)
     assert_int_equal(target_scalar->count, 2);
     assert_string_equal(target_scalar->signal[0], "target_received");
     assert_string_equal(target_scalar->signal[1], "virtual_received");
-    _assert_binary_signal(target->model_desc);
-    _assert_binary_signal(virtual_model->model_desc);
+    _assert_binary_signal(target->model_desc, "binary", "binary_vector");
+    _assert_binary_signal(virtual_model->model_desc, "binary", "binary_vector");
 }
 
 

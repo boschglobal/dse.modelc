@@ -18,5 +18,5 @@ spec:
       model:
         name: RuntimeScalarTestModel
       channels:
-        - name: scalar_vector
+        - name: scalar
           alias: scalar_vector
