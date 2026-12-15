@@ -1,0 +1,40 @@
+# SETUP: install DSE wheels and copy the counter FMU
+cd $REPODIR
+env SCRIPTS=$REPODIR/extra/python/tests/scripts
+exec sh $SCRIPTS/setup.sh
+cp $REPODIR/dse/modelc/build/_out/examples/fmu/counter/fmi2/counter.fmu $WORKDIR/counter.fmu
+
+
+# TEST: run the counter simulation and test lifecycle behaviour
+exec sh $SCRIPTS/run.sh $WORK/test.py
+cmp stdout $WORK/expected.stdout
+
+-- expected.stdout --
+model t=0.00 counter=42.0
+model t=0.25 counter=43.0
+final t=0.50 counter=44.0
+-- test.py --
+from dse.fmpy import Fmpy
+from dse.simulation import Simulation
+
+
+sim = Simulation(end_time=0.5, step_size=0.25)
+sim.attach(Fmpy("counter.fmu"))
+
+
+def step(sim, t, dt):
+    assert dt == 0.25
+    print(f"model t={t:.2f} counter={sim.signal['counter'].value}")
+
+
+with sim.run(step):
+    print(f"final t={sim.time:.2f} counter={sim.signal['counter'].value}")
+    signal = sim.signal["counter"]
+
+for operation in (lambda: signal.value, lambda: setattr(signal, "value", 45.0)):
+    try:
+        operation()
+    except RuntimeError as error:
+        assert str(error) == "FMU is closed"
+    else:
+        raise AssertionError("closed FMU signal access succeeded")
