@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription
+    fmiVersion="2.0"
+    modelName="counter"
+    guid="{4a413e3f-4897-4abd-bf09-418ed822fdd9}"
+    numberOfEventIndicators="0">
+    <CoSimulation modelIdentifier="fmu2counter" canHandleVariableCommunicationStepSize="true"/>
+    <DefaultExperiment startTime="0" stopTime="0.002" stepSize="0.0005"/>
+    <ModelVariables>
+        <ScalarVariable name="counter" valueReference="1" causality="output" variability="discrete" initial="exact">
+            <Real start="42"/>
+        </ScalarVariable>
+    </ModelVariables>
+    <ModelStructure>
+        <Outputs><Unknown index="1"/></Outputs>
+    </ModelStructure>
+</fmiModelDescription>

@@ -1,0 +1,33 @@
+# Copyright 2026 Robert Bosch GmbH
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "boschglobal-dse"
+version = "0.0.1"
+description = "DSE Python simulation meta-package"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Robert Bosch GmbH" }]
+dependencies = [
+    "boschglobal-dse-simulation>=0.0.1,<0.1.0",
+    "boschglobal-dse-fmpy>=0.0.1,<0.1.0",
+]
+
+[project.urls]
+Repository = "https://github.com/boschglobal/dse.modelc"
+Documentation = "https://boschglobal.github.io/dse.doc/"
+Issues = "https://github.com/boschglobal/dse.modelc/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = []
+bypass-selection = true
+
+[tool.hatch.build.targets.sdist]
+include = ["README.md", "pyproject.toml", "LICENSE"]

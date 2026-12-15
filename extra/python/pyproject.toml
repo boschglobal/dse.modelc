@@ -1,0 +1,86 @@
+# Copyright 2026 Robert Bosch GmbH
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "dse-python-workspace"
+version = "0.0.1"
+description = "Development workspace"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Robert Bosch GmbH" }]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/boschglobal/dse.modelc"
+Documentation = "https://boschglobal.github.io/dse.doc/"
+Issues = "https://github.com/boschglobal/dse.modelc/issues"
+
+[dependency-groups]
+dev = ["pytest>=7.4", "ruff", "mypy", "pyright", "hatchling"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+boschglobal-dse = { workspace = true }
+boschglobal-dse-simulation = { workspace = true }
+boschglobal-dse-fmpy = { workspace = true }
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+markers = ["integration: requires a native library, C compiler/headers, or real FMU"]
+testpaths = ["packages", "tests"]
+pythonpath = [
+    "packages/dse-simulation/src",
+    "packages/dse-fmpy/src",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".venv-*", "dist", "lib"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dse"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["E501"]
+
+[tool.mypy]
+mypy_path = [
+    "packages/dse-simulation/src",
+    "packages/dse-fmpy/src",
+]
+files = [
+    "packages/dse-simulation/src",
+    "packages/dse-fmpy/src",
+]
+namespace_packages = true
+explicit_package_bases = true
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["fmpy", "fmpy.*"]
+ignore_missing_imports = true
+
+[tool.pyright]
+include = [
+    "packages/dse-simulation/src",
+    "packages/dse-fmpy/src",
+]
+extraPaths = [
+    "packages/dse-simulation/src",
+    "packages/dse-fmpy/src",
+]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+reportMissingTypeStubs = false

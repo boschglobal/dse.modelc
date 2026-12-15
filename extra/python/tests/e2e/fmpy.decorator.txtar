@@ -1,0 +1,25 @@
+# SETUP: install DSE wheels and copy the counter FMU
+cd $REPODIR
+env SCRIPTS=$REPODIR/extra/python/tests/scripts
+exec sh $SCRIPTS/setup.sh
+cp $REPODIR/dse/modelc/build/_out/examples/fmu/counter/fmi2/counter.fmu $WORKDIR/counter.fmu
+
+
+# TEST: run the counter simulation via decorator.
+exec sh $SCRIPTS/run.sh $WORK/test.py
+cmp stdout $WORK/expected.stdout
+
+-- expected.stdout --
+decorator t=0.0000 counter=42.0
+decorator t=0.0005 counter=43.0
+decorator t=0.0010 counter=44.0
+-- test.py --
+from dse.fmpy import fmpy_cosim
+from dse.simulation import autorun
+
+
+@autorun
+@fmpy_cosim("counter.fmu", end_time=0.0015, instance_name="decorated")
+def decorated(sim, t, dt):
+    assert dt == 0.0005
+    print(f"decorator t={t:.4f} counter={sim.signal['counter'].value}")

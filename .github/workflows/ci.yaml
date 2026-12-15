@@ -168,10 +168,46 @@ jobs:
           path: ${{ matrix.artifact_path }}
           retention-days: 1
 
+  python:
+    runs-on: [ubuntu-latest]
+    needs: [build]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download Linux build sandbox
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.package_name }}-linux-amd64-sandbox
+          path: .
+
+      - name: Restore Linux build sandbox
+        run: tar xzf sandbox_out.tar.gz
+
+      - name: Set Python release version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: echo "PYTHON_PACKAGE_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Build Python distributions
+        run: make -C extra/python build
+
+      - name: Run tests
+        run: make -C extra/python test
+
+      - name: Upload Python wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: Python-wheels
+          path: extra/python/dist/python/*.whl
+          if-no-files-found: error
+          retention-days: 1
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: [ubuntu-latest]
-    needs: [build, test_e2e, simer, simer_win]
+    needs: [build, test_e2e, simer, simer_win, python]
     permissions:
       contents: write
     steps:
@@ -232,6 +268,26 @@ jobs:
         run: |
           gh release upload "$tag" \
             ${{ env.build_dir }}/_dist/${{ env.package_name }}-${{ env.PACKAGE_VERSION }}-${{ matrix.package_arch }}.zip
+
+  publish-python:
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+    runs-on: [ubuntu-latest]
+    needs: [release]
+    steps:
+      - name: Download Python wheels
+        uses: actions/download-artifact@v8
+        with:
+          name: Python-wheels
+          path: python-wheels
+
+      - name: Upload Release Assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          tag: ${{ github.ref_name }}
+        run: gh release upload "$tag" python-wheels/*.whl
 
   publish-simer-win:
     if: startsWith(github.ref, 'refs/tags/')
